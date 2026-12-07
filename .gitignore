@@ -1,4 +1,4 @@
-﻿# Virtual Environment
+# Virtual Environment
 venv/
 .venv/
 ENV/
@@ -26,14 +26,9 @@ build/
 .DS_Store
 Thumbs.db
 
-# Project-specific (حجم بالا یا حساس)
-Models/*.pkl
-Dataset/*.csv
-Results/*.png
+# Logs
 *.log
 neurograde.log
 
-# Keep structure with .gitkeep
-!Models/.gitkeep
-!Dataset/.gitkeep
-!Results/.gitkeep
+# Results (optional - keep if you want plots in repo)
+# Results/*.png
