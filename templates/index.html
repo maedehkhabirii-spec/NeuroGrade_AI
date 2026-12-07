@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroGrade AI — Clinical Glioma Grading</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <div class="brand-mark"><i class="fas fa-brain"></i></div>
+                <span>NeuroGrade AI</span>
+            </a>
+            <div class="nav-actions">
+                <div class="lang-toggle">
+                    <button class="lang-btn active" data-lang="fa" onclick="setLang('fa')">FA</button>
+                    <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero -->
+        <section class="hero">
+            <h1 data-fa="طبقه‌بندی هوشمند گلیوما" data-en="Intelligent Glioma Grading">طبقه‌بندی هوشمند گلیوما</h1>
+            <p class="hero-subtitle" data-fa="پیش‌بینی نوع تومور مغزی بر اساس ویژگی‌های بالینی و ژنتیکی با استفاده از یادگیری ماشین" data-en="Predict brain tumor type based on clinical and genetic features using machine learning">پیش‌بینی نوع تومور مغزی بر اساس ویژگی‌های بالینی و ژنتیکی با استفاده از یادگیری ماشین</p>
+        </section>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <div class="disclaimer-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="disclaimer-text">
+                <h5 data-fa="ابزار پژوهشی" data-en="Research Tool">ابزار پژوهشی</h5>
+                <p data-fa="این سیستم فقط برای اهداف آکادمیک است و جایگزین تشخیص پزشک متخصص نیست." data-en="This system is for academic purposes only and is not a substitute for professional medical diagnosis.">این سیستم فقط برای اهداف آکادمیک است و جایگزین تشخیص پزشک متخصص نیست.</p>
+            </div>
+        </div>
+
+        <form action="/predict" method="POST">
+            <!-- Patient Info -->
+            <div class="section">
+                <div class="section-head">
+                    <div class="section-icon"><i class="fas fa-user"></i></div>
+                    <h2 class="section-title" data-fa="مشخصات بیمار" data-en="Patient Information">مشخصات بیمار</h2>
+                </div>
+                <div class="glass" style="padding: 1.5rem;">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label class="field-label" data-fa="جنسیت" data-en="Gender">جنسیت</label>
+                            <select class="field-input" name="Gender" required>
+                                <option value="0" data-fa="مرد" data-en="Male">مرد</option>
+                                <option value="1" data-fa="زن" data-en="Female">زن</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" data-fa="سن تشخیص (سال)" data-en="Age at Diagnosis (years)">سن تشخیص (سال)</label>
+                            <input type="number" class="field-input" name="Age_at_diagnosis" min="0" max="120" step="0.1" value="50" required>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" data-fa="نژاد" data-en="Race">نژاد</label>
+                            <select class="field-input" name="Race" required>
+                                <option value="0" data-fa="سفیدپوست" data-en="White">سفیدپوست</option>
+                                <option value="1" data-fa="سیاه‌پوست" data-en="Black">سیاه‌پوست</option>
+                                <option value="2" data-fa="آسیایی" data-en="Asian">آسیایی</option>
+                                <option value="3" data-fa="سرخپوست" data-en="Native American">سرخپوست</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Genetic Profile -->
+            <div class="section">
+                <div class="section-head">
+                    <div class="section-icon"><i class="fas fa-dna"></i></div>
+                    <h2 class="section-title" data-fa="پروفایل ژنتیکی" data-en="Genetic Profile">پروفایل ژنتیکی</h2>
+                </div>
+                <div class="glass" style="padding: 1.5rem;">
+                    <p style="color: var(--text-secondary); font-size: 0.82rem; margin-bottom: 1rem; line-height: 1.6;" data-fa="ژن‌های جهش‌یافته را انتخاب کنید. بدون علامت = سالم" data-en="Select mutated genes. Unchecked = wildtype">ژن‌های جهش‌یافته را انتخاب کنید. بدون علامت = سالم</p>
+                    
+                    <div class="gene-grid">
+                        {% for gene in genetic_features %}
+                        <label class="gene-chip">
+                            <input type="checkbox" name="{{ gene }}" value="on">
+                            <div class="gene-chip-label">
+                                <span class="gene-name">{{ gene }}</span>
+                                <span class="gene-desc">{{ gene_descriptions[gene].split(' - ')[0] }}</span>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="quick-actions">
+                        <button type="button" class="quick-btn" onclick="selectAll(true)">
+                            <i class="fas fa-check-double"></i> <span data-fa="همه" data-en="All">همه</span>
+                        </button>
+                        <button type="button" class="quick-btn" onclick="selectAll(false)">
+                            <i class="fas fa-times"></i> <span data-fa="پاک کردن" data-en="Clear">پاک کردن</span>
+                        </button>
+                        <button type="button" class="quick-btn" onclick="loadSample('lgg')">
+                            <i class="fas fa-vial"></i> <span data-fa="نمونه LGG" data-en="LGG Sample">نمونه LGG</span>
+                        </button>
+                        <button type="button" class="quick-btn" onclick="loadSample('gbm')">
+                            <i class="fas fa-vial"></i> <span data-fa="نمونه GBM" data-en="GBM Sample">نمونه GBM</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div style="text-align: center; padding: 1.5rem 0 3rem;">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-magic"></i>
+                    <span data-fa="پیش‌بینی نوع تومور" data-en="Predict Tumor Type">پیش‌بینی نوع تومور</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+       <footer class="footer">
+        <div class="footer-brand">
+            <i class="fas fa-brain"></i> NeuroGrade AI
+        </div>
+        
+        <div style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">
+            Designed & Developed by 
+            <a href="https://github.com/maedehkhabirii-spec" target="_blank" 
+               style="color: var(--accent); text-decoration: none; font-weight: 700; transition: all 0.3s;">
+                Maedeh Khabiri
+            </a>
+        </div>
+        
+        <div style="margin-top: 0.4rem;">
+            <a href="mailto:maedeh.khabirii@gmail.com" 
+               style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; transition: color 0.3s;"
+               onmouseover="this.style.color='var(--accent)'" 
+               onmouseout="this.style.color='var(--text-muted)'">
+                <i class="fas fa-envelope"></i> maedeh.khabirii@gmail.com
+            </a>
+        </div>
+        
+        <div style="margin-top: 0.75rem; color: #ffc107; font-size: 0.75rem; opacity: 0.8;">
+            <i class="fas fa-exclamation-triangle"></i> For Research Purposes Only / فقط برای اهداف پژوهشی
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'fa';
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+            
+            document.querySelectorAll('[data-fa][data-en]').forEach(el => {
+                const text = el.getAttribute(`data-${lang}`);
+                if (text) {
+                    if (el.tagName === 'OPTION') {
+                        el.textContent = text;
+                    } else if (el.childNodes.length === 1 && el.childNodes[0].nodeType === 3) {
+                        el.textContent = text;
+                    } else if (el.querySelector('span[data-fa]')) {
+                        // Skip, handled by children
+                    } else {
+                        el.textContent = text;
+                    }
+                }
+            });
+            
+            localStorage.setItem('lang', lang);
+        }
+
+        function selectAll(state) {
+            document.querySelectorAll('.gene-chip input[type="checkbox"]').forEach(cb => cb.checked = state);
+        }
+
+        function loadSample(type) {
+            selectAll(false);
+            if (type === 'lgg') {
+                document.querySelector('input[name="Age_at_diagnosis"]').value = '35';
+                ['IDH1', 'TP53', 'ATRX'].forEach(g => {
+                    const cb = document.querySelector(`input[name="${g}"]`);
+                    if (cb) cb.checked = true;
+                });
+            } else if (type === 'gbm') {
+                document.querySelector('input[name="Age_at_diagnosis"]').value = '65';
+                ['PTEN', 'EGFR'].forEach(g => {
+                    const cb = document.querySelector(`input[name="${g}"]`);
+                    if (cb) cb.checked = true;
+                });
+            }
+        }
+
+        // Load saved language
+        const savedLang = localStorage.getItem('lang') || 'fa';
+        setLang(savedLang);
+    </script>
+</body>
+</html>

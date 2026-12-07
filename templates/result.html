@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result — NeuroGrade AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <div class="brand-mark"><i class="fas fa-brain"></i></div>
+                <span>NeuroGrade AI</span>
+            </a>
+            <div class="nav-actions">
+                <a href="/" class="btn-primary btn-ghost" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                    <i class="fas fa-arrow-right"></i>
+                    <span data-fa="پیش‌بینی جدید" data-en="New Prediction">پیش‌بینی جدید</span>
+                </a>
+                <div class="lang-toggle">
+                    <button class="lang-btn active" data-lang="fa" onclick="setLang('fa')">FA</button>
+                    <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 2rem; padding-bottom: 2rem;">
+        
+        {% if error %}
+        <div class="glass" style="padding: 2rem; border-color: rgba(248, 113, 113, 0.3); text-align: center;">
+            <i class="fas fa-exclamation-circle" style="font-size: 2.5rem; color: var(--danger); margin-bottom: 1rem;"></i>
+            <h2 style="margin-bottom: 0.75rem;" data-fa="خطا" data-en="Error">خطا</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">{{ error }}</p>
+            <a href="/" class="btn-primary"><i class="fas fa-redo"></i> <span data-fa="تلاش مجدد" data-en="Try Again">تلاش مجدد</span></a>
+        </div>
+        {% else %}
+
+        {% if result.scenario_warning %}
+        <div class="disclaimer" style="background: rgba(248, 113, 113, 0.05); border-color: rgba(248, 113, 113, 0.25);">
+            <div class="disclaimer-icon" style="background: rgba(248, 113, 113, 0.15); color: var(--danger);">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="disclaimer-text">
+                <h5 style="color: var(--danger);" data-fa="سناریوی غیرواقعی" data-en="Unrealistic Scenario">سناریوی غیرواقعی</h5>
+                <p>{{ result.warning_message }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Result Hero -->
+        <div class="result-hero {{ 'lgg' if result.predicted_class == 0 else 'gbm' }}">
+            <div class="result-label" data-fa="نتیجه پیش‌بینی" data-en="Prediction Result">نتیجه پیش‌بینی</div>
+            <div class="result-class">{{ result.predicted_label }}</div>
+            <div class="result-subtitle">{{ result.predicted_label_fa }}</div>
+            
+            <!-- Confidence Ring -->
+            <div class="confidence-ring">
+                <svg viewBox="0 0 130 130">
+                    <defs>
+                        <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            {% if result.predicted_class == 0 %}
+                            <stop offset="0%" stop-color="#4ade80"/>
+                            <stop offset="100%" stop-color="#22c55e"/>
+                            {% else %}
+                            <stop offset="0%" stop-color="#f87171"/>
+                            <stop offset="100%" stop-color="#ef4444"/>
+                            {% endif %}
+                        </linearGradient>
+                    </defs>
+                    <circle class="bg" cx="65" cy="65" r="60"/>
+                    <circle class="progress" cx="65" cy="65" r="60" 
+                            style="--offset: {{ 377 - (377 * result.confidence / 100) }};"/>
+                </svg>
+                <div class="confidence-value">
+                    <div class="confidence-number">{{ "%.0f"|format(result.confidence) }}%</div>
+                    <div class="confidence-unit" data-fa="اطمینان" data-en="Confidence">اطمینان</div>
+                </div>
+            </div>
+
+            <!-- Probability Bar -->
+            <div class="prob-bar">
+                <div class="prob-labels">
+                    <span>LGG {{ "%.1f"|format(result.confidence_lgg) }}%</span>
+                    <span>GBM {{ "%.1f"|format(result.confidence_gbm) }}%</span>
+                </div>
+                <div class="prob-track">
+                    <div class="prob-fill-lgg" style="width: {{ result.confidence_lgg }}%;"></div>
+                    <div class="prob-fill-gbm" style="width: {{ result.confidence_gbm }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon"><i class="fas fa-user"></i></div>
+                <div class="info-label" data-fa="جنسیت" data-en="Gender">جنسیت</div>
+                <div class="info-value">{{ result.patient_gender }}</div>
+            </div>
+            <div class="info-card">
+                <div class="info-icon"><i class="fas fa-calendar"></i></div>
+                <div class="info-label" data-fa="سن" data-en="Age">سن</div>
+                <div class="info-value">{{ "%.1f"|format(result.patient_age) }} <span data-fa="سال" data-en="years">سال</span></div>
+            </div>
+            <div class="info-card">
+                <div class="info-icon"><i class="fas fa-dna"></i></div>
+                <div class="info-label" data-fa="جهش‌ها" data-en="Mutations">جهش‌ها</div>
+                <div class="info-value">{{ result.mutated_genes|length }} <span data-fa="ژن" data-en="genes">ژن</span></div>
+            </div>
+        </div>
+
+        <!-- Interpretation -->
+        <div class="interp-grid">
+            <div class="interp-card">
+                <div class="interp-head">
+                    <div class="interp-icon med"><i class="fas fa-user-md"></i></div>
+                    <div class="interp-title" data-fa="برای پزشکان" data-en="For Medical Professionals">برای پزشکان</div>
+                </div>
+                <div class="interp-body">
+                    {% if result.predicted_class == 1 %}
+                    <p><strong data-fa="گلیومای با درجه بالا (GBM)" data-en="High-Grade Glioma (GBM)">گلیومای با درجه بالا (GBM)</strong></p>
+                    <p data-fa="مدل با اطمینان" data-en="Model predicts with">مدل با اطمینان</p>
+                    <p><strong>{{ "%.1f"|format(result.confidence) }}%</strong> <span data-fa="گلیوبلاستوما را پیش‌بینی می‌کند. تومور تهاجمی درجه ۴ با نیاز به مداخله فوری." data-en="predicts Glioblastoma. Aggressive Grade IV tumor requiring immediate intervention.">گلیوبلاستوما را پیش‌بینی می‌کند. تومور تهاجمی درجه ۴ با نیاز به مداخله فوری.</span></p>
+                    <ul>
+                        <li data-fa="اقدام: ارزیابی فوری مغز و اعصاب" data-en="Action: Urgent neurological evaluation">اقدام: ارزیابی فوری مغز و اعصاب</li>
+                        <li data-fa="مراحل بعدی: MRI، بیوپسی، آزمایش مولکولی" data-en="Next: MRI, biopsy, molecular testing">مراحل بعدی: MRI، بیوپسی، آزمایش مولکولی</li>
+                        <li data-fa="درمان: جراحی + رادیوتراپی + تموزولومید" data-en="Treatment: Surgery + radiation + temozolomide">درمان: جراحی + رادیوتراپی + تموزولومید</li>
+                    </ul>
+                    {% else %}
+                    <p><strong data-fa="گلیومای کم‌درجه (LGG)" data-en="Lower-Grade Glioma (LGG)">گلیومای کم‌درجه (LGG)</strong></p>
+                    <p><strong>{{ "%.1f"|format(result.confidence) }}%</strong> <span data-fa="گلیومای کم‌درجه WHO II-III با پیش‌آگهی بهتر." data-en="Lower-grade glioma WHO II-III with better prognosis.">گلیومای کم‌درجه WHO II-III با پیش‌آگهی بهتر.</span></p>
+                    <ul>
+                        <li data-fa="اقدام: نظارت منظم" data-en="Action: Regular monitoring">اقدام: نظارت منظم</li>
+                        <li data-fa="مراحل بعدی: پیگیری MRI، بررسی IDH" data-en="Next: MRI follow-up, IDH assessment">مراحل بعدی: پیگیری MRI، بررسی IDH</li>
+                        <li data-fa="درمان: مشاهده یا جراحی بسته به علائم" data-en="Treatment: Observation or surgery based on symptoms">درمان: مشاهده یا جراحی بسته به علائم</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="interp-card">
+                <div class="interp-head">
+                    <div class="interp-icon usr"><i class="fas fa-user"></i></div>
+                    <div class="interp-title" data-fa="برای کاربران" data-en="For General Users">برای کاربران</div>
+                </div>
+                <div class="interp-body">
+                    {% if result.predicted_class == 1 %}
+                    <p><strong data-fa="🔴 تومور پرخطر" data-en="🔴 High-Risk Tumor">🔴 تومور پرخطر</strong></p>
+                    <p data-fa="سیستم پیش‌بینی می‌کند که این تومور از نوع GBM (پرخطر) است. نیاز به پیگیری فوری پزشکی دارد." data-en="The system predicts this tumor is GBM (high-risk). Requires immediate medical follow-up.">سیستم پیش‌بینی می‌کند که این تومور از نوع GBM (پرخطر) است. نیاز به پیگیری فوری پزشکی دارد.</p>
+                    <ul>
+                        <li data-fa="فوراً با پزشک متخصص مشورت کنید" data-en="Consult a specialist immediately">فوراً با پزشک متخصص مشورت کنید</li>
+                        <li data-fa="آزمایش‌های تکمیلی انجام دهید" data-en="Complete additional tests">آزمایش‌های تکمیلی انجام دهید</li>
+                        <li data-fa="درمان باید سریعاً آغاز شود" data-en="Treatment should begin promptly">درمان باید سریعاً آغاز شود</li>
+                    </ul>
+                    {% else %}
+                    <p><strong data-fa="🟢 تومور کم‌خطر" data-en="🟢 Low-Risk Tumor">🟢 تومور کم‌خطر</strong></p>
+                    <p data-fa="سیستم پیش‌بینی می‌کند که این تومور از نوع LGG (کم‌خطر) است. پیش‌آگهی بهتری دارد." data-en="The system predicts this tumor is LGG (low-risk). It has a better prognosis.">سیستم پیش‌بینی می‌کند که این تومور از نوع LGG (کم‌خطر) است. پیش‌آگهی بهتری دارد.</p>
+                    <ul>
+                        <li data-fa="با پزشک خود برای پیگیری منظم برنامه‌ریزی کنید" data-en="Schedule regular follow-ups with your doctor">با پزشک خود برای پیگیری منظم برنامه‌ریزی کنید</li>
+                        <li data-fa="آزمایش‌های دوره‌ای انجام دهید" data-en="Complete periodic tests">آزمایش‌های دوره‌ای انجام دهید</li>
+                        <li data-fa="نگران نباشید، اما پیگیری مهم است" data-en="Don't worry, but follow-up is important">نگران نباشید، اما پیگیری مهم است</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Features -->
+        <div class="glass" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="section-head" style="margin-bottom: 1rem;">
+                <div class="section-icon"><i class="fas fa-list-ol"></i></div>
+                <h3 class="section-title" data-fa="عوامل مؤثر" data-en="Contributing Factors">عوامل مؤثر</h3>
+            </div>
+            <div class="info-grid" style="margin-bottom: 0;">
+                {% for feature, score in result.top_features %}
+                <div class="info-card" style="text-align: right; display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem;">
+                    <i class="fas {{ 'fa-user-md' if feature in ['Age_at_diagnosis', 'Gender', 'Race'] else 'fa-dna' }}" 
+                       style="color: var(--accent); font-size: 1.1rem;"></i>
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.7rem; color: var(--text-muted);" data-fa="ویژگی" data-en="Feature">ویژگی</div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">{{ feature }}</div>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--accent); font-weight: 600;">{{ score }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Mutated Genes -->
+        {% if result.mutated_genes %}
+        <div class="glass" style="margin-bottom: 1.5rem;">
+            <div class="section-head" style="padding: 1.25rem 1.5rem 0;">
+                <div class="section-icon" style="background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.3); color: var(--danger);">
+                    <i class="fas fa-dna"></i>
+                </div>
+                <h3 class="section-title" data-fa="ژن‌های جهش‌یافته" data-en="Mutated Genes">ژن‌های جهش‌یافته</h3>
+            </div>
+            <div class="mutation-tags">
+                {% for gene in result.mutated_genes %}
+                <div class="mutation-tag">
+                    <i class="fas fa-circle" style="font-size: 0.4rem;"></i>
+                    {{ gene }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="/" class="btn-primary" style="margin-left: 0.5rem;">
+                <i class="fas fa-plus"></i>
+                <span data-fa="پیش‌بینی جدید" data-en="New Prediction">پیش‌بینی جدید</span>
+            </a>
+            <button onclick="window.print()" class="btn-primary btn-ghost">
+                <i class="fas fa-print"></i>
+                <span data-fa="چاپ گزارش" data-en="Print Report">چاپ گزارش</span>
+            </button>
+        </div>
+
+        <div class="disclaimer" style="margin-top: 2rem;">
+            <div class="disclaimer-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="disclaimer-text">
+                <p style="margin: 0;" data-fa="این ابزار پژوهشی است و جایگزین تشخیص پزشک متخصص نیست." data-en="This is a research tool and is not a substitute for professional medical diagnosis.">این ابزار پژوهشی است و جایگزین تشخیص پزشک متخصص نیست.</p>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+
+    <footer class="footer">
+        <div class="footer-brand">
+            <i class="fas fa-brain"></i> NeuroGrade AI
+        </div>
+        
+        <div style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">
+            Designed & Developed by 
+            <a href="https://github.com/maedehkhabirii-spec" target="_blank" 
+               style="color: var(--accent); text-decoration: none; font-weight: 700; transition: all 0.3s;">
+                Maedeh Khabiri
+            </a>
+        </div>
+        
+        <div style="margin-top: 0.4rem;">
+            <a href="mailto:maedeh.khabirii@gmail.com" 
+               style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; transition: color 0.3s;"
+               onmouseover="this.style.color='var(--accent)'" 
+               onmouseout="this.style.color='var(--text-muted)'">
+                <i class="fas fa-envelope"></i> maedeh.khabirii@gmail.com
+            </a>
+        </div>
+        
+        <div style="margin-top: 0.75rem; color: #ffc107; font-size: 0.75rem; opacity: 0.8;">
+            <i class="fas fa-exclamation-triangle"></i> For Research Purposes Only / فقط برای اهداف پژوهشی
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'fa';
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+            
+            document.querySelectorAll('[data-fa][data-en]').forEach(el => {
+                const text = el.getAttribute(`data-${lang}`);
+                if (text && el.childNodes.length <= 2) {
+                    el.textContent = text;
+                }
+            });
+            
+            localStorage.setItem('lang', lang);
+        }
+
+        const savedLang = localStorage.getItem('lang') || 'fa';
+        setLang(savedLang);
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - NeuroGrade AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar-liquid">
+        <div class="container-liquid">
+            <a href="/" class="brand">
+                <div class="brand-icon"><i class="fas fa-brain"></i></div>
+                <span>NeuroGrade AI</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-liquid" style="max-width: 600px; margin-top: 5rem; text-align: center;">
+        <div class="glass" style="padding: 3rem 2rem;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: #ffc107; margin-bottom: 1.5rem;"></i>
+            <h1 style="margin-bottom: 1rem;">Error / خطا</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">{{ error }}</p>
+            <a href="/" class="btn-liquid">
+                <i class="fas fa-home"></i> Return to Home / بازگشت به خانه
+            </a>
+        </div>
+    </div>
+    <footer class="footer">
+        <div class="footer-brand">
+            <i class="fas fa-brain"></i> NeuroGrade AI
+        </div>
+        
+        <div style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);">
+            Designed & Developed by 
+            <a href="https://github.com/maedehkhabirii-spec" target="_blank" 
+               style="color: var(--accent); text-decoration: none; font-weight: 700; transition: all 0.3s;">
+                Maedeh Khabiri
+            </a>
+        </div>
+        
+        <div style="margin-top: 0.4rem;">
+            <a href="mailto:maedeh.khabirii@gmail.com" 
+               style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; transition: color 0.3s;"
+               onmouseover="this.style.color='var(--accent)'" 
+               onmouseout="this.style.color='var(--text-muted)'">
+                <i class="fas fa-envelope"></i> maedeh.khabirii@gmail.com
+            </a>
+        </div>
+        
+        <div style="margin-top: 0.75rem; color: #ffc107; font-size: 0.75rem; opacity: 0.8;">
+            <i class="fas fa-exclamation-triangle"></i> For Research Purposes Only / فقط برای اهداف پژوهشی
+        </div>
+    </footer>
+</body>
+</html>

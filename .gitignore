@@ -1,0 +1,39 @@
+﻿# Virtual Environment
+venv/
+.venv/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project-specific (حجم بالا یا حساس)
+Models/*.pkl
+Dataset/*.csv
+Results/*.png
+*.log
+neurograde.log
+
+# Keep structure with .gitkeep
+!Models/.gitkeep
+!Dataset/.gitkeep
+!Results/.gitkeep

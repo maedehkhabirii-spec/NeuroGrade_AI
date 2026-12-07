@@ -1,0 +1,31 @@
+﻿============================================
+NeuroGrade AI - Configuration File
+============================================
+project:
+name: "NeuroGrade AI"
+version: "1.0.0"
+description: "Clinical Glioma Grading Using Optimized KNN"
+data:
+train_file: "Dataset/TCGA_InfoWithGrade.csv"
+test_size: 0.2
+random_state: 42
+stratify: true
+model:
+algorithm: "KNN"
+k_range: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19]
+metrics: ["euclidean", "manhattan", "minkowski"]
+weights: ["uniform", "distance"]
+cross_validation:
+n_splits: 10
+stratified: true
+shuffle: true
+random_state: 42
+evaluation:
+metrics: ["accuracy", "precision", "recall", "f1", "roc_auc"]
+save_plots: true
+plot_format: "png"
+dpi: 300
+output:
+model_path: "Models/best_knn_model.pkl"
+results_path: "Results/"
+report_path: "Documentation/project_report.md"
