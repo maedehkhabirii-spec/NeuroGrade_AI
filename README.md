@@ -19,7 +19,7 @@ This project features a modern, bilingual (English/Persian) "Liquid Glass" web i
 - 🌍 **Bilingual Support:** Seamless switching between English (EN) and Persian (FA) interfaces.
 - 🔌 **RESTful API:** Dedicated endpoints (`/api/predict`, `/api/model-info`) for programmatic access and backend integration.
 - 📊 **Clinical Interpretability:** Provides top contributing features and confidence scores for transparent decision support.
-
+https://neurograde-ai.onrender.com/
 ---
 
 ## 🛠️ Tech Stack
