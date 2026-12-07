@@ -18,7 +18,7 @@ class Config:
     MODEL_PATH = 'Models/best_knn_model.pkl'
     SCALER_PATH = 'Models/scaler.pkl'
     FEATURES_PATH = 'Models/feature_names.pkl'
-    HOST = '127.0.0.1'
+    HOST = '0.0.0.0'
     PORT = 5000
     CLINICAL_FEATURES = ['Gender', 'Age_at_diagnosis', 'Race']
     GENETIC_FEATURES = [
@@ -85,6 +85,15 @@ def load_artifacts():
     except Exception as e:
         logger.error(f"❌ Error loading artifacts: {e}")
         return False
+
+# ============================================
+# ⭐️ مهم: لود مدل در سطح ماژول (برای gunicorn)
+# ============================================
+
+load_artifacts()
+
+if model is None:
+    logger.warning("⚠️ Model not loaded. Please run train_model.py first.")
 
 # ============================================
 # Routes
@@ -205,16 +214,5 @@ def not_found(error):
 if __name__ == '__main__':
     import os
     port = int(os.environ.get('PORT', 5000))
-    app.run(debug=False, host='0.0.0.0', port=port)
-    
-    if load_artifacts():
-        print(f"✅ Model loaded successfully!")
-        print(f"📊 Features: {len(feature_names)}")
-    else:
-        print("❌ Failed to load model. Please run: python train_model.py")
-        exit(1)
-    
-    print(f"\n🌐 Open: http://{Config.HOST}:{Config.PORT}")
-    print("=" * 60 + "\n")
-    
-    app.run(debug=True, host=Config.HOST, port=Config.PORT)
+    debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(debug=debug_mode, host='0.0.0.0', port=port)
