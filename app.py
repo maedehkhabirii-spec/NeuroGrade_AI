@@ -203,9 +203,9 @@ def not_found(error):
 # ============================================
 
 if __name__ == '__main__':
-    print("\n" + "=" * 60)
-    print("🧠 NeuroGrade AI - Clinical Glioma Grading System")
-    print("=" * 60)
+    import os
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=False, host='0.0.0.0', port=port)
     
     if load_artifacts():
         print(f"✅ Model loaded successfully!")

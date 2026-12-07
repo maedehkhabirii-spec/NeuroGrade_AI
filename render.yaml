@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: neurograde-ai
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    freePlan: true
